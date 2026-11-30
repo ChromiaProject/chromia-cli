@@ -61,7 +61,8 @@ container-scanning:
   variables:
     REGISTRY: registry.gitlab.com/chromaway/core-tools/chromia-cli
     # Replaces the shared suppressions of the container-dependency-scanning template, so the
-    # first two entries are copied from it and must be kept in sync with it.
+    # httpcore5 and OpenSSL entries are copied from it (gitlab-automation 1.3.18) and must be
+    # kept in sync with it.
     GRYPE_SUPPRESSIONS: |
       ignore:
         - vulnerability: GHSA-hf6x-8p5f-cgmf
@@ -72,6 +73,67 @@ container-scanning:
           package:
             name: httpcore5-h2
             version: 5.3.6
+        # OpenSSL 3.5.9-r1 (Alpine libssl3/libcrypto3). OpenSSL rates all five Low (advisories of
+        # 2026-11-17 and 2026-11-24); scanners show High from a generic CVSS score. The fix is
+        # OpenSSL 3.5.10, scheduled for 2026-12-01; Alpine 3.23, 3.24, 3.25 and edge have no fixed
+        # package yet (3.22 backported two of the five in 3.5.9-r2).
+        # Our images do not reach the affected code: CVE-2026-124709 and CVE-2026-107494 need an
+        # OpenSSL QUIC endpoint, CVE-2026-84786 a DANE-enabled TLS client, CVE-2026-121482 CMS/PKCS#7
+        # verification with CRL checks on, CVE-2026-107493 a caller-supplied stack passed to
+        # PEM_X509_INFO_read_bio_ex(). The Java services use JSSE, not the system OpenSSL.
+        # Pinned to 3.5.9-r1 and to fix-state unknown (grype matches these via NVD with no fix
+        # version), so an entry stops matching once the image moves to another package version or
+        # grype's data shows a fixed package for its Alpine branch; drop them after that rebuild.
+        - vulnerability: CVE-2026-124709
+          fix-state: unknown
+          package:
+            name: libssl3
+            version: 3.5.9-r1
+        - vulnerability: CVE-2026-124709
+          fix-state: unknown
+          package:
+            name: libcrypto3
+            version: 3.5.9-r1
+        - vulnerability: CVE-2026-107494
+          fix-state: unknown
+          package:
+            name: libssl3
+            version: 3.5.9-r1
+        - vulnerability: CVE-2026-107494
+          fix-state: unknown
+          package:
+            name: libcrypto3
+            version: 3.5.9-r1
+        - vulnerability: CVE-2026-84786
+          fix-state: unknown
+          package:
+            name: libssl3
+            version: 3.5.9-r1
+        - vulnerability: CVE-2026-84786
+          fix-state: unknown
+          package:
+            name: libcrypto3
+            version: 3.5.9-r1
+        - vulnerability: CVE-2026-121482
+          fix-state: unknown
+          package:
+            name: libssl3
+            version: 3.5.9-r1
+        - vulnerability: CVE-2026-121482
+          fix-state: unknown
+          package:
+            name: libcrypto3
+            version: 3.5.9-r1
+        - vulnerability: CVE-2026-107493
+          fix-state: unknown
+          package:
+            name: libssl3
+            version: 3.5.9-r1
+        - vulnerability: CVE-2026-107493
+          fix-state: unknown
+          package:
+            name: libcrypto3
+            version: 3.5.9-r1
         # jackson 2.22.1 relocated into kotlin-faker (faker.com.fasterxml.jackson), pulled in by
         # rell-toolbox-seeder for `chr seeder generate`. Not fixable by a version bump: the latest
         # 1.x release (1.16.2) bundles it and the classes are relocated, so our jackson pin does
